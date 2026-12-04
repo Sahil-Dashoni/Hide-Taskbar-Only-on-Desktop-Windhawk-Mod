@@ -1,115 +1,72 @@
 # Hide Taskbar Only on Desktop
 
-A lightweight [Windhawk](https://windhawk.net/) mod that hides selected bottom-docked Windows taskbars when their corresponding display is showing only the desktop or a detected borderless fullscreen window, and reveals them again when an application or relevant Windows shell interaction requires the taskbar.
+Hide the taskbar on a display when it shows the desktop. Open a window there
+and its taskbar returns. Each display is evaluated separately, so minimizing
+the last app on one monitor can hide its taskbar while the taskbar on another
+monitor stays visible.
 
-Each display is evaluated independently. An application on one display does not prevent a selected taskbar on another display from hiding when that display is in the desktop-only or detected fullscreen state.
+You can also choose a different taskbar edge for each display, use positioning
+on its own, or hide the taskbar when an app is maximized.
 
-Mod link to install it from Windhawk:  https://windhawk.net/mods/hide-taskbar-only-on-desktop
+[Install Hide Taskbar Only on Desktop from Windhawk](https://windhawk.net/mods/hide-taskbar-only-on-desktop)
 
 ## Demo
 
 ### Multiple Displays
 
-![Multiple Display](./Assets/multiple-display.gif)
+Each display responds to its own windows. An app can keep one taskbar visible while the taskbar on an idle desktop hides.
 
-Each selected display is evaluated independently. An application can keep one display's taskbar visible while another display remains in the desktop-only state.
+![Desktop hiding on multiple displays](./Assets/multiple-display.gif)
 
 ### Single Display
 
-![Single Display](./Assets/single-display.gif)
+Return to the desktop to hide the taskbar. Move the pointer to its docked edge to reveal it.
 
-The taskbar hides when the display returns to the desktop and can be revealed by bottom-edge hover or supported keyboard and shell interactions.
+![Desktop hiding and hover reveal on one display](./Assets/single-display.gif)
 
-## Features
+### Example layout
 
-- **Desktop-only taskbar hiding**
-  - Hides a selected bottom-docked taskbar when its display has no relevant application window.
-  - Keeps the taskbar visible while a relevant application is present.
+With **Display 1** docked at the bottom, **Display 2** docked on the right,
+and maximized hiding enabled only for Display 2, Display 1 keeps its taskbar visible while Display 2 gives the app
+the full work area.
 
-- **Independent multi-monitor behavior**
-  - Each selected display is evaluated separately.
-  - Applications spanning multiple displays are considered on every display they meaningfully intersect.
-  - Maximized windows use the monitor assignment provided by Windows.
-
-- **Borderless fullscreen detection**
-  - Detects visible, monitor-sized, captionless, non-resizable application windows as fullscreen candidates.
-  - Fullscreen ownership is tracked independently for each display.
-  - Cached fullscreen ownership tolerates transient visibility or cloak changes while the owner still matches fullscreen geometry.
-  - Fullscreen ownership is cleared when the owner no longer matches the display's fullscreen geometry.
-
-- **Bottom-edge hover reveal**
-  - Reveals a taskbar hidden by the mod when the cursor enters the configured bottom area.
-  - The reveal area automatically accounts for the taskbar's current height and display DPI.
-  - An additional configurable margin can be added above the taskbar.
-  - Hover reveal applies to bottom-docked taskbars.
-  - Hover dismissal uses a configurable delay.
-
-- **Keyboard taskbar interaction**
-  - Supports keyboard navigation such as **Win+T** and **Win+B**.
-  - Tracks taskbar control focus separately from normal foreground-window state.
-  - Keeps the taskbar visible briefly across transient focus transitions between taskbar controls.
-  - Mouse-driven taskbar interaction is not treated as keyboard activation.
-  - Recent taskbar focus caused by an application closing is distinguished from explicit keyboard taskbar navigation on the same display.
-
-- **Windows shell interaction handling**
-  - Relevant Windows shell surfaces are handled separately from normal application-window detection.
-  - This includes supported Start menu, taskbar menus and popups, tray and notification overflow, Notification/Quick Settings, and Alt+Tab/task-switching UI.
-  - Shell interaction can temporarily reveal a taskbar even while fullscreen ownership is active.
-  - Shell surfaces that change visibility through DWM cloaking and uncloaking are also handled so taskbar state can be refreshed without waiting for an unrelated window event.
-
-- **Application transition handling**
-  - Minimize and restore transitions are tracked separately to avoid stale transition state during application lifecycle changes.
-  - Application close handoff is tracked so automatic focus changes to a taskbar do not incorrectly trigger keyboard-taskbar reveal behavior.
-  - Transition handling is designed to preserve taskbar state through short Explorer, shell, and animation lifecycle races.
-
-- **Direct taskbar control**
-  - The mod uses layered-window transparency and click-through behavior to hide taskbars.
-  - It does not intentionally enable or change Windows' native taskbar auto-hide setting.
-  - The normal desktop work area is intentionally left unchanged.
-
-- **Taskbar recovery and ownership tracking**
-  - Taskbar ownership is tracked so the mod only restores taskbars that it actually modified.
-  - Stale taskbar ownership can be detected after an unexpected tool-process termination.
-  - Taskbar and display state are refreshed after taskbar recreation, Explorer changes, display changes, and settings changes.
-  - A later tool-process startup can recover stale hidden-taskbar state.
-
-- **Stable monitor interface-name mapping**
-  - Display slots can optionally be pinned to specific physical monitors.
-  - Mappings use Windows monitor interface names returned by `EnumDisplayDevicesW` with `EDD_GET_DEVICE_INTERFACE_NAME`.
-  - Pinned monitors remain in their configured display slots while unpinned monitors fill the remaining slots in their current logical order.
+```text
+Display 1 · windowed app      Display 2 · maximized app
+┌──────────────────────┐      ┌────────────────────────┐
+│                      │      │                        │
+│      App window      │      │ App fills the display  │ ← hover here
+│                      │      │                        │   to reveal
+├──────────────────────┤      │                        │   the taskbar
+│       Taskbar        │      │                        │
+└──────────────────────┘      └────────────────────────┘
+```
 
 ## Settings
 
-### Extra hover margin
+### Taskbar position
 
-Adds extra space above the automatically detected taskbar-height reveal zone.
+- **Select taskbar position** — On Windows 11 with native four-edge taskbar layout enabled, choose **Add new item**, select a **Display**, and set **Taskbar position** to **Bottom**, **Top**, **Left**, or **Right**. Add a row for each display you want to change, then save. For example, you can keep the primary taskbar at the bottom and put a secondary taskbar on the right. Displays without a position entry use the Windows setting.
+- **Taskbar positioning only** — Turn this on to apply just the per-display positions and let Windows manage visibility and window sizing. Turn it off to resume your saved hiding and hover settings. Off by default.
 
-The value is scaled for the display DPI, so the default `8` corresponds to 8 physical pixels at 100% scaling.
+### Hiding and hover
 
-**Default:** `8 px`
+- **Taskbars to hide on desktop** — Choose **All displays** (the default) or select individual display slots.
+- **Hide taskbar when a window is maximized** — Hide the taskbar when the frontmost app on a selected display is maximized. Bring a windowed app in front of it and the taskbar returns. While this setting is on, supported versions of Explorer include the taskbar strip in the work area, so maximized and snapped windows can use that space. Hover can reveal the taskbar over a maximized app. Off by default.
+- **Displays for maximized-window hiding** — Defaults to **Follow desktop hiding selection**. To apply maximized hiding independently, replace that entry with **All displays** or individual slots. For example, choose **Display 1** to hide its taskbar when an app is maximized while keeping the taskbar visible when an app is maximized on **Display 2**.
+- **Reveal taskbar on taskbar-edge hover** — Choose the displays where moving the pointer to the docked edge reveals a taskbar hidden on the desktop or while an app is maximized. Defaults to **All displays**.
+- **Extra hover margin (px)** — Extend the reveal area toward the center of the display. The area already covers the taskbar’s thickness. The default adds 8 pixels at 100% display scaling.
+- **Auto-hide delay after hover (ms)** — Set how long the taskbar stays visible after the pointer leaves the reveal area. Defaults to 700 ms.
 
-### Auto-hide delay after hover
+### Display mapping
 
-Controls how long the taskbar remains visible after the cursor leaves the bottom reveal area.
+**Stable monitor interface names** pins a display slot to a physical monitor so
+its position, hiding, and hover selections follow it when Windows changes the
+display order. Choose a slot from **Display 1** through **Display 16** and paste
+the monitor’s interface name. Unpinned monitors fill the remaining slots in
+their current order.
 
-This delay applies only to hover-based hiding. Other state changes, such as returning to a desktop-only display state, are handled separately.
-
-**Default:** `700 ms`
-
-### Stable monitor interface names
-
-Lets you pin a display slot to a specific physical monitor.
-
-Each mapping contains:
-
-- A display slot from **Display 1** through **Display 16**
-- The monitor interface name for the physical display
-
-Pinned monitors always use their configured display slots. Monitors that are not pinned fill the remaining slots in their current logical order.
-
-If multiple mappings target the same slot or physical monitor, the last matching mapping wins.
-
-To find the interface names on Windows, run this in PowerShell:
+Run this PowerShell snippet to find a monitor’s interface name. Copy the full
+value on its `Interface` line into **Monitor interface name**.
 
 ```powershell
 Add-Type @'
@@ -148,216 +105,64 @@ for ($i = 1; $i -le 16; $i++) {
 }
 ```
 
-Paste the full value shown after **Interface :** into the mapping for the display slot you want to attach to that physical monitor.
+## Window and keyboard behavior
 
-The mod intentionally supports up to 16 fixed logical display slots.
+A window that spans two displays can keep both taskbars visible. The mod also
+tracks borderless fullscreen apps per display and hides the corresponding
+taskbar. Opening Start or using **Win+T** or **Win+B** to focus the taskbar can
+reveal it for keyboard navigation. Edge hover is suspended on a display while a detected borderless fullscreen app owns it.
 
-### Taskbars to reveal on hover
+When the **Windows Animations** Windhawk mod is present, the mod recognizes
+its animation windows during app transitions. For example, when an app closes
+on one display, the mod filters temporary animation and shell windows to help keep
+the taskbar on another desktop-only display hidden.
 
-Controls which display slots allow bottom-edge hover reveal.
+## How it works
 
-Hover reveal is available only for bottom-docked taskbars.
+A dedicated Windhawk tool process tracks application windows, taskbar focus,
+Start and other shell surfaces. It hides a taskbar by making it transparent
+and click-through. Window events trigger visibility updates, a cursor sampler
+handles hover, and a periodic check catches missed transitions. The mod
+rediscovers taskbars when Explorer recreates them or the display layout changes.
 
-### Taskbars to hide on desktop
+Desktop hiding uses the tool process on its own. When a position override or
+maximized hiding is configured, the Explorer component applies native taskbar
+layout or work-area changes on supported builds. In positioning-only mode the
+tool process waits for settings changes with visibility hooks and cursor
+sampling stopped.
 
-Controls which display slots participate in desktop-based taskbar hiding.
+## Compatibility and recovery
 
-Displays can be selected individually or configured to apply to all displays. Stable monitor interface names can optionally be used to keep a display slot attached to the same physical monitor when the logical display order changes.
+**Positioning.** Taskbar on top for Windows 11 and Vertical Taskbar for Windows
+11 use the same Explorer layout hooks. Use one mod to control placement. Each secondary display can use its own edge here. For example, two secondary
+monitors can reveal their taskbars on opposite sides. Pinning each monitor
+once keeps its edge, desktop hiding, and hover settings together when Windows
+changes the display order. [Taskbar on top](https://windhawk.net/mods/taskbar-on-top) · [Vertical Taskbar](https://windhawk.net/mods/taskbar-vertical)
 
-## Difference from `taskbar-fade`
+**Visibility.** Taskbar auto-hide when maximized controls Windows auto-hide.
+Taskbar auto-hide per monitor also changes how Explorer calculates work areas.
+Use one mod to manage this behavior on a given display. This mod hides by
+transparency and lets you choose separate displays for desktop and maximized
+hiding. Leave native auto-hide off to use these visibility rules. [Taskbar auto-hide when maximized](https://windhawk.net/mods/taskbar-auto-hide-when-maximized) · [Taskbar auto-hide per monitor](https://windhawk.net/mods/taskbar-auto-hide-per-monitor)
 
-`taskbar-fade` and this mod both use layered taskbar transparency and can reveal the taskbar from the bottom edge, so they overlap in mechanism.
+A visible taskbar can cover the edge of a snapped window or a background
+maximized window on a display with expanded work areas. Explorer keeps its
+normal work area on builds where the mod cannot refresh it reliably.
 
-This mod has a different primary state model:
-
-> **Desktop-only state is evaluated independently for each display, and the taskbar becomes immediately eligible for hiding when that display has no relevant application, subject to explicit hover, shell, or keyboard reveals.**
-
-It also provides per-display fullscreen tracking, shell-surface handling, keyboard taskbar interaction, minimize/restore transition handling, application close-focus handling, cloak/uncloak handling, and recovery logic around that state model.
-
-The two mods should not be used on the same taskbar because both modify the taskbar window's transparency/style state.
-
-## How It Works
-
-The main state-management logic runs in a dedicated Windhawk tool process. A small Explorer-side component handles the narrow taskbar visibility transition used to prevent secondary-taskbar flashing.
-
-For each selected display, the mod:
-
-1. Discovers the taskbar associated with the display.
-2. Enumerates relevant top-level windows and associates them with displays.
-3. Determines whether a relevant application window is present.
-4. Checks for detected fullscreen ownership on the display.
-5. Accounts for supported Windows shell surfaces.
-6. Checks hover and keyboard taskbar interaction state.
-7. Applies the resulting visibility state to that display's taskbar.
-
-Fullscreen tracking uses foreground, move/size, owner-location, and fullscreen validation events. Minimize/restore lifecycle events and relevant shell cloak/uncloak events are also used to keep taskbar state synchronized during short window-state transitions. A periodic safety refresh provides a recovery path for transitions that do not produce a single reliable event.
-
-Taskbar control focus is tracked through an out-of-context accessibility focus hook so keyboard navigation such as **Win+T** and **Win+B** can reveal a taskbar even when Windows has not yet made that taskbar the foreground window.
-
-Recent taskbar focus caused by an application close is associated with the application's display and is not treated as explicit keyboard taskbar activation when it matches the automatic close-focus conditions.
-
-The hidden taskbar is made transparent and click-through rather than being switched to Windows' native auto-hide mode.
-
-## Multi-Monitor Example
-
-Consider two displays:
-
-1. An application is open on display 1.
-2. Display 2 is showing only the desktop.
-3. The selected taskbar on display 1 remains visible.
-4. The selected taskbar on display 2 hides.
-5. Moving the cursor into display 2's configured bottom-edge area reveals its taskbar.
-6. Moving the cursor away starts the configured hover-dismiss delay.
-7. Opening an application on display 2 keeps its taskbar visible.
-
-The same logic is applied independently to every selected display.
-
-A detected fullscreen window can also make a display eligible for hiding. During fullscreen detection, bottom-edge hover does not reveal the taskbar; supported keyboard navigation such as **Win+T** or **Win+B**, or supported shell interaction such as **Start**, can still provide access.
-
-## Windows Shell Interactions
-
-The mod favors keeping the taskbar available when supported Windows shell UI is active.
-
-Supported shell handling includes relevant:
-
-- Start menu surfaces
-- Taskbar menus and popups
-- Tray and notification overflow
-- Notification and Quick Settings surfaces
-- Alt+Tab and related task-switching UI
-- Desktop shell surfaces
-
-Shell surfaces are identified using relevant window classes together with the owning Windows shell process where required.
-
-Shell visibility changes caused by DWM cloaking or uncloaking are also observed so the taskbar state can be refreshed when a shell surface does not generate a normal show/hide event.
-
-Windows shell implementation details can change between Windows releases, so additional classes or processes may need to be added for future Windows versions.
-
-## Explorer Integration
-
-The Explorer-side component provides a narrow protection against a specific secondary-taskbar transition.
-
-When a secondary taskbar has been hidden by this mod, Explorer may independently attempt to show it with `ShowWindow(..., SW_SHOWNA)`. The mod suppresses that specific transition only while the taskbar is still owned by a running instance of the dedicated tool process.
-
-The protection:
-
-- Applies only to the secondary taskbar.
-- Applies only to a taskbar marked as hidden by this mod.
-- Applies only to the `SW_SHOWNA` transition.
-- Allows unrelated Explorer `ShowWindow` calls to proceed normally.
-
-This prevents a brief secondary-taskbar flash without broadly intercepting Explorer window visibility operations.
-
-### Failure Recovery
-
-Taskbar ownership is associated with the dedicated tool process.
-
-If that process terminates unexpectedly, stale ownership can be detected and the affected taskbar can be recovered instead of remaining permanently blocked by an old mod instance.
-
-If the taskbar window itself no longer exists, restarting Windows Explorer recreates it.
-
-## Display and Explorer Changes
-
-The mod refreshes taskbar and display state when relevant changes occur, including:
-
-- Taskbar recreation
-- Explorer-related state changes
-- Display topology changes
-- Monitor addition or removal
-- Display configuration changes
-- Windhawk setting changes
-- Relevant shell cloak and uncloak changes
-
-Taskbars are rediscovered rather than assuming that their window handles remain unchanged.
-
-## Performance
-
-The main application/display scan runs in the dedicated tool process rather than performing the full scan inside Explorer.
-
-The mod uses:
-
-- A dedicated worker thread for state management
-- Event-driven refreshes for relevant changes, including shell cloak/uncloak transitions
-- A periodic safety refresh for missed or unusual transitions
-- A lightweight cursor-sampling thread for hover detection
-- Adaptive cursor sampling when hover tracking is not required
-- One-shot timers for hover dismissal, fullscreen validation, keyboard taskbar release, and short transition checks
-- Targeted Windows Animations close-session probing only when an animation ghost is shown
-- A narrow Explorer-side visibility hook for secondary-taskbar flash prevention
-
-## Limitations
-
-- **Recovery:** If the dedicated tool process terminates unexpectedly while a taskbar is hidden, disable and re-enable this mod in Windhawk or restart Windows Explorer to restore it. A later tool-process startup also performs ownership recovery.
-- Desktop-only hiding and hover reveal apply to bottom-docked taskbars.
-- The hidden taskbar remains part of the normal work area and is click-through.
-- If a taskbar's monitor cannot be resolved during a state refresh, the mod fails safe by leaving that taskbar visible.
-- Flashing taskbar buttons and tray notifications are not visible while the taskbar is transparent.
-- Native Windows taskbar auto-hide remains separate from this mod; when it is enabled, this mod does not take over that taskbar.
-- Other taskbar transparency/style mods can conflict when they modify the same taskbar.
-- A visible, monitor-sized, captionless, non-resizable application may be treated as fullscreen.
-- Cached fullscreen ownership can remain active through transient visibility or cloak changes while the owner still matches fullscreen geometry.
-- During fullscreen detection, bottom-edge mouse hover does not reveal the taskbar; use **Win+T**, **Win+B**, or **Start** to access it.
-- Windows shell classes and processes can change between Windows releases, so shell-interaction detection may require updates for future Windows versions.
-- The mod intentionally supports up to 16 display slots.
-- The mod is designed specifically around Windows Explorer/taskbar behavior and is not intended to be a general-purpose taskbar customization framework.
-
-## Requirements
-
-- Windows 10 or Windows 11
-- [Windhawk](https://windhawk.net/)
-- Windows Explorer shell (`explorer.exe`)
+**Transparency and recovery.** Taskbar Fade and other mods that change taskbar
+opacity can overwrite the visibility set by this mod. Flashing buttons and
+notification icons are invisible while the taskbar is transparent. If the
+tool process stops and leaves a taskbar hidden, disable and re-enable this mod
+in Windhawk. Restarting Windows Explorer also recreates the taskbar. [Taskbar Fade](https://windhawk.net/mods/taskbar-fade)
 
 ## Installation
 
-### Install through Windhawk
+Use Windows with the Explorer shell and Windhawk. Independent taskbar positioning
+requires a Windows 11 build with native four-edge taskbar layout enabled.
 
-1. Install [Windhawk](https://windhawk.net/).
-2. Open Windhawk.
-3. Go to **Home → Create a new mod**.
-4. Paste the contents of `hide-taskbar-only-on-desktop.wh.cpp`.
-5. Compile the mod.
-6. Enable it.
-7. Configure the display, hover, and optional stable-monitor settings to your preference.
+- **Windhawk catalog** — Open **Explore**, search for **Hide Taskbar Only on Desktop**, and select **Install**. Open the mod’s settings to choose displays and edges. [Windhawk mod page](https://windhawk.net/mods/hide-taskbar-only-on-desktop)
+- **From this repository** — Download the mod source, open **Home → Create a new mod** in Windhawk, replace the template with the source, then compile and enable it. [Mod source](./hide-taskbar-only-on-desktop.wh.cpp)
 
-### Manual source installation
+## Author and license
 
-Clone or download this repository and use the `.wh.cpp` source file with Windhawk.
-
-## Recommended Settings
-
-The defaults are intended to provide a practical desktop-only taskbar experience:
-
-```text
-Extra hover margin:       8 px
-Auto-hide delay:          700 ms
-Hover reveal:             All displays
-Hide on desktop:          All displays
-Stable monitor mapping:   Optional
-```
-
-You can adjust these values from the Windhawk mod settings.
-
-## Goal
-
-The goal is a specific behavior:
-
-> **Hide the taskbar when its display is showing only the desktop.**
-
-The mod is not intended to replace Windows' native taskbar auto-hide or to be a general-purpose taskbar customization framework.
-
-It is intended for users who want:
-
-- A normal taskbar while working in applications
-- A clean desktop when a display is idle
-- Per-display behavior across multiple monitors
-- Optional bottom-edge hover reveal
-- Borderless fullscreen-aware taskbar hiding
-- Keyboard and shell-aware taskbar visibility
-- Optional stable physical-monitor mapping
-- Windows' native auto-hide setting left untouched
-
-## Author
-
-**Sahil Dashoni**
-
-GitHub: [@Sahil-Dashoni](https://github.com/Sahil-Dashoni)
+Created by [Sahil Dashoni](https://github.com/Sahil-Dashoni). The mod is licensed under GPL-3.0-only. Its Explorer positioning code incorporates techniques from m417z’s *Taskbar on top for Windows 11* and *Vertical Taskbar for Windows 11*. [Upstream project](https://github.com/m417z/my-windhawk-mods) · [License text](https://www.gnu.org/licenses/gpl-3.0.html)
