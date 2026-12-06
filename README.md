@@ -109,8 +109,15 @@ for ($i = 1; $i -le 16; $i++) {
 
 A window that spans two displays can keep both taskbars visible. The mod also
 tracks borderless fullscreen apps per display and hides the corresponding
-taskbar. Opening Start or using **Win+T** or **Win+B** to focus the taskbar can
-reveal it for keyboard navigation. Edge hover is suspended on a display while a detected borderless fullscreen app owns it.
+taskbar. Edge hover is suspended on that display during fullscreen use.
+Opening Start or Search reveals the taskbar on that display. **Win+T**
+and **Win+B** reveal the taskbar when it receives focus. **Tab** and **F6**
+can also move focus from the desktop to the taskbar.
+
+While taskbar visibility is enabled, the Windhawk tool process receives background
+keyboard input to recognize navigation shortcuts and Escape. It does not record
+typed text or log keystrokes. Positioning-only mode does not register for keyboard
+input.
 
 When the **Windows Animations** Windhawk mod is present, the mod recognizes
 its animation windows during app transitions. For example, when an app closes
